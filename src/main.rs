@@ -6,7 +6,7 @@ fn main() {
 
     for j in 0..image_height{
         eprint!("\r Scanlines remaining: {} ", image_height-j);
-        std::thread::sleep(std::time::Duration::from_millis(20));
+        // std::thread::sleep(std::time::Duration::from_millis(20));
         for i in 0..image_width{
             let r = i as f64 / (image_width-1) as f64;
             let g = j as f64 / (image_height) as f64;
