@@ -1,6 +1,15 @@
+mod vec3;
+use vec3::{Vec3};
+
 fn main() {
     let image_height = 256;
     let image_width = 256;
+
+
+    let f = Vec3::new(1.0,2.0,3.0);
+
+
+    eprint!("{}\n", f);
 
     println!("P3\n{} {}\n255", image_width, image_height);
 

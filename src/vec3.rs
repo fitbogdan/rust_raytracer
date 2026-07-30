@@ -4,6 +4,8 @@ pub struct Vec3{
     pub e: [f64; 3],
 }
 
+//TODO: Remove this for prod
+#[allow(dead_code)]
 impl Vec3{
     pub fn zero() -> Vec3{
         Vec3{ e : [0.0, 0.0, 0.0]}
@@ -29,7 +31,7 @@ impl Vec3{
     }
 
     pub fn length(self) -> f64{
-        (length_squared()).sqrt()
+        (self.length_squared()).sqrt()
     }
 }
 
@@ -76,7 +78,7 @@ use std::ops::{Index, IndexMut};
 impl Index<usize> for Vec3{
     type Output = f64;
 
-    fn index(&self, i: i32) -> &f64{
+    fn index(&self, i: usize) -> &f64{
         &self.e[i]
     }
 }
@@ -107,4 +109,28 @@ impl DivAssign<f64> for Vec3{
     }
 }
 
+//TODO: remove in production
+#[allow(dead_code)]
+pub type Point3 = Vec3;
 
+use std::fmt;
+
+
+//Like a print  
+impl fmt::Display for Vec3{
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result{
+        write!(f, "{} {} {}", self.e[0], self.e[1], self.e[2])
+    }
+}
+
+
+//Line in the tutorial where I left off
+/*
+    Under:
+        inline std::ostream& operator<<(std::ostream& out, const vec3& v) {
+            return out << v.e[0] << ' ' << v.e[1] << ' ' << v.e[2];
+        }
+
+    I made the ostream operator<< with fmt::Display for Vec3
+
+*/
