@@ -36,6 +36,10 @@ impl Vec3{
 }
 
 
+
+
+//Arithmetic Operators -------------------------------------------------
+
 use std::ops::Add;
 impl Add for Vec3{
     type Output = Vec3;
@@ -56,6 +60,17 @@ impl AddAssign for Vec3{
         self.e[0] += other.e[0];
         self.e[1] += other.e[1];
         self.e[2] += other.e[2];
+
+        /*
+            In param calls with ".", rust auto dereferences,
+            But when using the whole value (self + other) or self = ...
+            You have to dereference yourself,
+
+            So this could also be written as:
+
+            *self = *self + other;
+
+        */
     }
 }
 
@@ -69,6 +84,24 @@ impl Neg for Vec3{
             -self.e[1],
             -self.e[2],
         )
+    }
+}
+
+
+use std::ops::Sub;
+impl Sub for Vec3{
+    type Output = Vec3;
+
+    fn sub(self, other: Vec3) -> Vec3{
+        self + (-other)
+    }
+}
+
+
+use std::ops::SubAssign;
+impl SubAssign for Vec3{
+    fn sub_assign(&mut self, other: Vec3){
+        *self = *self - other;
     }
 }
 
@@ -99,6 +132,30 @@ impl MulAssign<f64> for Vec3{
     }
 }
 
+use std::ops::Mul
+impl Mul for Vec3{
+    type Output = Vec3;
+    fn mul(self, other: Vec3) -> Vec3{
+        Vec3::new(self.e[0]*other.e[0], self.e[1]*other.e[1], self.e[2]*other.e[2])
+    }
+}
+
+//Vec3 * double
+impl Mul<f64> for Vec3{
+    type Output = Vec3;
+    fn mul(self, other: f64) -> Vec3{
+        Vec3::new(self.e[0]*other, self.e[1]*other, self.e[2]*other)
+    }
+}
+//double * Vec3
+impl Mul<Vec3> for f64{
+    type Output = Vec3;
+    fn mul(self, other: Vec3) -> Vec3{
+        other * self
+    }
+}
+
+
 use std::ops::DivAssign;
 impl DivAssign<f64> for Vec3{
     fn div_assign(&mut self, t:f64){
@@ -108,6 +165,37 @@ impl DivAssign<f64> for Vec3{
         self.e[2]*=i/t;
     }
 }
+
+use std::ops::Div;
+impl Div<f64> for Vec3{
+    type Output = Vec3;
+    fn div(self, other: f64) -> Vec3{
+        self * (1.0/other)
+    }
+}
+
+//^^^^ Arithmetic Operators -------------------------------------------------
+
+
+//Helper Functions ----------------------------------------------------------
+
+fn dot(u: &Vec3, v: &Vec3) -> f64{
+    u.e[0]*v.e[0]+u.e[1]*v.e[1]+u.e[2]*v.e[2]
+}
+
+fn cross(u: &Vec3, v: &Vec3) -> Vec3{
+    Vec3::new(
+        u.e[1] * v.e[2] - u.e[2] * v.e[1],
+        u.e[2] * v.e[0] - u.e[0] * v.e[2],
+        u.e[0] * v.e[1] - u.e[1] * v.e[0]
+    )
+}
+
+fn unit_vector(v: &Vec3) -> Vec3{
+    v/v.length()
+}
+
+//^^^Helper Functions ----------------------------------------------------------
 
 //TODO: remove in production
 #[allow(dead_code)]
@@ -122,6 +210,9 @@ impl fmt::Display for Vec3{
         write!(f, "{} {} {}", self.e[0], self.e[1], self.e[2])
     }
 }
+
+
+
 
 
 //Line in the tutorial where I left off
