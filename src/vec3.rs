@@ -1,5 +1,6 @@
 #[derive(Debug, Clone, Copy)]
 
+
 pub struct Vec3{
     pub e: [f64; 3],
 }
@@ -132,7 +133,7 @@ impl MulAssign<f64> for Vec3{
     }
 }
 
-use std::ops::Mul
+use std::ops::Mul;
 impl Mul for Vec3{
     type Output = Vec3;
     fn mul(self, other: Vec3) -> Vec3{
@@ -179,10 +180,12 @@ impl Div<f64> for Vec3{
 
 //Helper Functions ----------------------------------------------------------
 
+#[allow(dead_code)]
 fn dot(u: &Vec3, v: &Vec3) -> f64{
     u.e[0]*v.e[0]+u.e[1]*v.e[1]+u.e[2]*v.e[2]
 }
 
+#[allow(dead_code)]
 fn cross(u: &Vec3, v: &Vec3) -> Vec3{
     Vec3::new(
         u.e[1] * v.e[2] - u.e[2] * v.e[1],
@@ -191,8 +194,9 @@ fn cross(u: &Vec3, v: &Vec3) -> Vec3{
     )
 }
 
+#[allow(dead_code)]
 fn unit_vector(v: &Vec3) -> Vec3{
-    v/v.length()
+    *v/v.length()
 }
 
 //^^^Helper Functions ----------------------------------------------------------
