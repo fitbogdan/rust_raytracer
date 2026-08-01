@@ -1,4 +1,5 @@
 mod vec3;
+mod color;
 use vec3::{Vec3};
 
 fn main() {
