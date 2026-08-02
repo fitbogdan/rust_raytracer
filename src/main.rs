@@ -3,6 +3,8 @@ mod color;
 use vec3::{Vec3};
 use color::write_color;
 use color::Color;
+
+let aspect_ratio = 16.0/9.9 as f64;
 fn main() {
     let image_height = 256;
     let image_width = 256;
