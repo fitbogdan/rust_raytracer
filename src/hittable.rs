@@ -1,0 +1,73 @@
+use crate::vec3::{Vec3, Point3};
+use crate::ray::Ray;
+
+#[derive(Debug, Clone, Copy)]
+pub struct HitRecord{
+    pub p: Point3,
+    pub normal: Vec3,
+    pub t: f64,
+}
+
+
+trait Hittable{
+    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: HitRecord) -> bool;
+}
+
+
+
+#[derive(Debug, Clone, Copy)]
+pub struct Sphere{
+    center: Point3,
+    radius: f64,
+}
+
+impl Sphere{
+    fn new(c: Point3, r: f64) -> Sphere{
+        Sphere{center: c, radius: r.max(0.0)}
+    }
+}
+
+impl Hittable for Sphere{
+    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: HitRecord) -> bool{
+        //Vector from center of the sphere to the origin of the ray (0,0,0) for now
+        let oc = self.center - r.origin();
+        let a = r.direction().length_squared();
+        let h = dot(&r.direction(), &oc);
+        let c = oc.length_squared() - radius * radius;
+        let discriminant = h*h - a*c;
+
+        if(discriminant < 0){
+            return false;
+        }
+
+        let sqrtdelta = discriminant.sqrt();
+
+
+        //x1
+        let root = (h - sqrtdelta) / a;
+
+        if root <= ray_tmin || root >= ray_tmax {
+            //Try out x2
+            root = (h+sqrtdelta) / a; 
+            if root <= ray_tmin || root >= ray_tmax {
+                return false;
+            }
+        }
+        //The T which gets us to the sphere, on the ray
+        //Basically kinda like the sphere is t units away from the camera/origin of the ray
+        rec.t = root;
+
+        //The exact point where the ray hits the sphere
+        rec.p = r.at(rec.t);
+
+        
+        
+        rec.normal =   //The normalised normal vector which belongs to this point where the ray hit. - We use these to color the sphere
+        (rec.p - center) //The normal vector = the vector which starts from the center and goes to the conact point.
+        / radius; //Notice thats its normalised with /radius, because 
+                  // to make a vector a unit vector, you take the vector and divide it by its length
+                  // But because we know this is a normal vector of the sphere, we know its length is the radius.
+
+        return true;
+    }
+}

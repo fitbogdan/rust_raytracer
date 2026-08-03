@@ -1,6 +1,7 @@
 mod vec3;
 mod color;
 mod ray;
+mod hittable;
 // use crate::vec3;
 use vec3::{Vec3,Point3,dot,unit_vector};
 use color::write_color;
