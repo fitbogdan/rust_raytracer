@@ -2,14 +2,46 @@ mod vec3;
 mod color;
 mod ray;
 // use crate::vec3;
-use vec3::{Vec3,Point3};
+use vec3::{Vec3,Point3,dot,unit_vector};
 use color::write_color;
 use color::Color;
 use ray::Ray;
 
 // let aspect_ratio = 16.0/9.9 as f64;
 
+fn hit_sphere(center: Point3, radius: f64, r: Ray) -> f64{
+    let oc = center - r.origin();
+
+    //at^2 + bt + c = 0
+    let a = dot(&r.direction(), &r.direction());
+    let b = -2.0 * dot(&r.direction(), &oc);
+    let c = dot(&oc,&oc) - radius*radius;
+    let discriminant = b*b - 4 as f64 *a*c;
+    //No solutions to delta
+    if discriminant < 0.0{
+        return -1.0;
+    }
+    else{
+
+        //Taking only the first solution,
+        //Where there are 2 sols, the positive one is the one where the ray
+        //Intersects the sphere on the other side, the non visible side from the camera
+        return (-b - discriminant.sqrt()) / (2.0 * a);
+    }
+}
+
+
 fn ray_color(r: Ray) -> Color{
+    let t = hit_sphere(Point3::new(0.0,0.0,-1.0), 0.5, r);
+
+    if t > 0.0{
+        let N = unit_vector(&(r.at(t) - Vec3::new(0.0,0.0,-1.0)));
+
+        let facing = 0.5* (N.z() + 1.0);
+        return Color::new(facing, 0.0,0.0);
+        // return 0.5*Color::new(N.x()+1.0, N.y()+1.0, N.z()+1.0);
+    }    
+
     let unit_direction  = vec3::unit_vector(&r.direction());
 
     //Converting y from [-1, 1] to [0, 1]
