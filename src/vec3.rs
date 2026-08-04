@@ -1,3 +1,5 @@
+use crate::common::{random_double_range, random_double};
+
 #[derive(Debug, Clone, Copy)]
 
 
@@ -5,7 +7,6 @@ pub struct Vec3{
     pub e: [f64; 3],
 }
 
-//TODO: Remove this for prod
 #[allow(dead_code)]
 impl Vec3{
     pub fn zero() -> Vec3{
@@ -25,6 +26,14 @@ impl Vec3{
         self.e[2]
     }
 
+    pub fn random_range(min: f64, max:f64) -> Vec3{
+        Vec3::new(random_double_range(min,max),random_double_range(min,max),random_double_range(min,max))
+    }
+
+    pub fn random() -> Vec3{
+        Vec3::new(random_double(), random_double(), random_double())
+    }
+
     //Operators later
 
     pub fn length_squared(self) -> f64{
@@ -33,6 +42,27 @@ impl Vec3{
 
     pub fn length(self) -> f64{
         (self.length_squared()).sqrt()
+    }
+}
+
+pub fn random_unit_vector() -> Vec3{
+    while true {
+        let p = Vec3::random_range(-1.0,1.0);
+        let lensq = p.length_squared();
+        if 1e-160 <= lensq && lensq <= 1.0 {
+            return p/lensq.sqrt();
+        }
+    }
+    return Vec3::new(0.0,0.0,0.0);
+}
+
+pub fn random_on_hemisphere(normal: Vec3) -> Vec3{
+    let on_unit_hemisphere = random_unit_vector();
+    if(dot(&on_unit_hemisphere, &normal) > 0.0){//The same hemisphere as the normal
+        return on_unit_hemisphere;
+    } 
+    else{
+        return -on_unit_hemisphere;
     }
 }
 

@@ -1,18 +1,18 @@
-use crate::vec3::{Point3,Vec3};
+use crate::vec3::{Point3,Vec3,random_on_hemisphere};
 use crate::ray::Ray;
-use crate::color::Color;
+use crate::color::{Color, write_color};
 use crate::hittable::{HitRecord, Hittable};
 use crate::interval::Interval;
 use crate::common::infinity;
 use crate::common::random_double;
 use crate::vec3;
-use crate::color::write_color;
 
 
 pub struct Camera{
     pub aspect_ratio: f64,
     pub image_width: i32,
     pub samples_per_pixel: i32,
+    pub max_depth: i32,
     image_height: i32,
     camera_center: Point3,
     pixel00loc: Point3,
@@ -29,6 +29,7 @@ impl Default for Camera {
             image_width: 100,
             samples_per_pixel: 10,
             pixel_samples_scale: 1.0,
+            max_depth: 10,
             // Provide dummy data for the private fields. 
             // initialise() will overwrite these when render() is called!
             image_height: 0,
@@ -77,10 +78,17 @@ impl Camera{
 
     }
 
-    fn ray_color(r: Ray, world_obj:&dyn Hittable) -> Color{
+    fn ray_color(r: Ray, depth: i32 ,world_obj:&dyn Hittable) -> Color{
+        if depth <= 0{
+            return Color::new(0.0,0.0,0.0);
+        }
+
+
         let mut rec = HitRecord::new();
-        if world_obj.hit(r,Interval::new(0.0,infinity),&mut rec){
-                return 0.5*(rec.normal + Color::new(1.0,1.0,1.0))
+        if world_obj.hit(r,Interval::new(0.001,infinity),&mut rec){
+                // Adding the normal, so that we have a lambertian distribution of the rays
+                let direction = rec.normal + random_on_hemisphere(rec.normal); 
+                return 0.5*Self::ray_color(Ray::new(&rec.p, &direction), depth-1, world_obj); //Bouncing
         }
             
 
@@ -130,7 +138,7 @@ impl Camera{
 
                 for sample in 0 .. self.samples_per_pixel{
                     let r = self.get_ray(i,j);
-                    pixel_color += Self::ray_color(r, world);
+                    pixel_color += Self::ray_color(r, self.max_depth, world);
                 }
 
 

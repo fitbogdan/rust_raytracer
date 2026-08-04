@@ -14,10 +14,33 @@ Otherwise, once added a mod vec3; in the main, you can call it always with crate
 
 pub type Color = Vec3; //Basically, using color = vec3 in c++
 
+pub fn linear_to_gamma(linear_color_component: f64) -> f64{
+    if linear_color_component > 0.0{
+        return linear_color_component.sqrt();
+    }
+
+    return 0.0;
+}
+
 pub fn write_color(pixel_color: &Color){
-    let r = pixel_color.x();
-    let g = pixel_color.y();
-    let b = pixel_color.z();
+    let mut r = pixel_color.x();
+    let mut g = pixel_color.y();
+    let mut b = pixel_color.z();
+
+    r = linear_to_gamma(r);
+    g = linear_to_gamma(g);
+    b = linear_to_gamma(b);
+
+    /*
+        We are moving into gamma 2,
+        Because human eyes are more attuned to changes in darker color,
+        Our monitors apply some processing to the colours, displaying them in an unlinear way (How our eyes see)
+
+        So that means simply that moving these to gamma 2 (square rooting) will make the colors more accurate because
+        The monitor expects this.
+
+    */
+
 
 
     let intensity = Interval::new(0.0, 0.999);
