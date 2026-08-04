@@ -1,5 +1,6 @@
 use crate::vec3::{Vec3, Point3, dot};
 use crate::ray::Ray;
+use crate::interval::Interval;
 
 #[derive(Debug, Clone, Copy)]
 pub struct HitRecord{
@@ -17,11 +18,15 @@ impl HitRecord{
         self.front_face = dot(&r.direction(), &outward_normal) < 0.0;
         self.normal = if self.front_face == true { outward_normal } else { -outward_normal }
     }
+
+    pub fn new() -> HitRecord{
+        HitRecord{p: Point3::new(0.0,0.0,0.0), normal: Vec3::new(0.0,0.0,0.0), t: 0.0, front_face: false}
+    }
 }
 
 
-trait Hittable{
-    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: &mut HitRecord) -> bool;
+pub trait Hittable{
+    fn hit(&self, r: Ray, ray_t: Interval, rec: &mut HitRecord) -> bool;
 }
 
 
@@ -33,13 +38,13 @@ pub struct Sphere{
 }
 
 impl Sphere{
-    fn new(c: Point3, r: f64) -> Sphere{
+    pub fn new(c: Point3, r: f64) -> Sphere{
         Sphere{center: c, radius: r.max(0.0)}
     }
 }
 
 impl Hittable for Sphere{
-    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: &mut HitRecord) -> bool{
+    fn hit(&self, r: Ray, ray_t: Interval, rec: &mut HitRecord) -> bool{
         //Vector from center of the sphere to the origin of the ray (0,0,0) for now
         let oc = self.center - r.origin();
         let a = r.direction().length_squared();
@@ -56,14 +61,17 @@ impl Hittable for Sphere{
 
         //x1
         let mut root = (h - sqrtdelta) / a;
-
-        if root <= ray_tmin || root >= ray_tmax {
-            //Try out x2
+        
+        if(!ray_t.surrounds(root)){
+            //Try out x2 see if its in the interval
             root = (h+sqrtdelta) / a; 
-            if root <= ray_tmin || root >= ray_tmax {
+            if(!ray_t.surrounds(root)){
                 return false;
             }
         }
+
+
+
         //The T which gets us to the sphere, on the ray
         //Basically kinda like the sphere is t units away from the camera/origin of the ray
         rec.t = root;
@@ -99,5 +107,61 @@ impl Hittable for Sphere{
         */
         rec.set_face_normal(r,outward_normal);
         return true;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+pub struct HittableList{
+    pub objects: Vec<Box<dyn Hittable>>,    
+}
+
+impl HittableList{
+    pub fn new() -> HittableList{
+        HittableList{ objects: Vec::new() }
+    }
+
+    pub fn add(&mut self, object: Box<dyn Hittable>){
+        self.objects.push(object);
+    }
+
+    pub fn clear(&mut self){
+        self.objects.clear();
+    }
+}
+
+
+impl Hittable for HittableList{
+    fn hit(&self, r: Ray, ray_t: Interval, rec: &mut HitRecord) -> bool{
+        let mut temp_rec = HitRecord{
+                            p: Point3::new(0.0,0.0,0.0), 
+                            normal: Vec3::new(0.0,0.0,0.0), 
+                            t: 0.0,
+                            front_face: false};
+
+        
+        let mut hit_anything = false as bool;
+        let mut closest_so_far = ray_t.max;
+        
+
+        for object in &self.objects{
+            if object.hit(r, Interval::new(ray_t.min, closest_so_far), &mut temp_rec){
+                hit_anything = true;
+                closest_so_far = temp_rec.t;
+                *rec = temp_rec;
+            }
+        }
+
+
+        return hit_anything;
+
     }
 }

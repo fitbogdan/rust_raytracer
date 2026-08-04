@@ -2,11 +2,16 @@ mod vec3;
 mod color;
 mod ray;
 mod hittable;
+mod common;
+mod interval;
 // use crate::vec3;
 use vec3::{Vec3,Point3,dot,unit_vector};
+use hittable::{Hittable,HitRecord,HittableList,Sphere};
+use common::{pi,infinity,degrees_to_radians};
 use color::write_color;
 use color::Color;
 use ray::Ray;
+use interval::Interval;
 
 // let aspect_ratio = 16.0/9.9 as f64;
 
@@ -50,16 +55,21 @@ fn hit_sphere(center: Point3, radius: f64, r: Ray) -> f64{
 }
 
 
-fn ray_color(r: Ray) -> Color{
-    let t = hit_sphere(Point3::new(0.0,0.0,-1.0), 0.5, r);
+fn ray_color(r: Ray, world_obj:&dyn Hittable) -> Color{
+    // let t = hit_sphere(Point3::new(0.0,0.0,-1.0), 0.5, r);
 
-    if t > 0.0{
-        let N = unit_vector(&(r.at(t) - Vec3::new(0.0,0.0,-1.0)));
+    // if t > 0.0{
+    //     let N = unit_vector(&(r.at(t) - Vec3::new(0.0,0.0,-1.0)));
 
-        let facing = 0.5* (N.z() + 1.0);
-        return Color::new(facing, 0.0,0.0);
-        // return 0.5*Color::new(N.x()+1.0, N.y()+1.0, N.z()+1.0);
-    }    
+    //     let facing = 0.5* (N.z() + 1.0);
+    //     return Color::new(facing, 0.0,0.0);
+    //     // return 0.5*Color::new(N.x()+1.0, N.y()+1.0, N.z()+1.0);
+    // }
+   let mut rec = HitRecord::new();
+   if world_obj.hit(r,Interval::new(0.0,infinity),&mut rec){
+        return 0.5*(rec.normal + Color::new(1.0,1.0,1.0))
+   }
+    
 
     let unit_direction  = vec3::unit_vector(&r.direction());
 
@@ -76,6 +86,14 @@ fn main() {
     let image_width = 400 as i32;
     let image_height = (image_width as f64 / aspect_ratio) as i32;
     let image_height = if image_height < 1 { 1 } else { image_height };
+
+    //The world
+    let mut world = HittableList::new();
+
+    world.add(Box::new(Sphere::new(Point3::new(0.0,0.0,-1.0), 0.5)));
+
+    world.add(Box::new(Sphere::new(Point3::new(0.0,-100.5,-1.0), 100.0)));
+
 
     //Camera
     let focal_length = 1.0; //The mathematical z axis distance from camera to viewport
@@ -113,9 +131,9 @@ fn main() {
 
             let pixel_center = pixel00loc + (pixel_delta_u * i as f64) + (pixel_delta_v * j as f64);
             let ray_direction = pixel_center - camera_center;
-            let r = Ray::new(&camera_center, &pixel_center);
+            let r = Ray::new(&camera_center, &ray_direction);
             // let pixel_color = Color::new(i as f64 / (image_width-1) as f64, i as f64 / (image_width-1) as f64, 0 as f64);
-            let pixel_color = ray_color(r);
+            let pixel_color = ray_color(r, &world);
 
             write_color(&pixel_color);
 
