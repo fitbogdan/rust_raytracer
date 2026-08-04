@@ -4,6 +4,7 @@ use crate::color::Color;
 use crate::hittable::{HitRecord, Hittable};
 use crate::interval::Interval;
 use crate::common::infinity;
+use crate::common::random_double;
 use crate::vec3;
 use crate::color::write_color;
 
@@ -17,7 +18,7 @@ pub struct Camera{
     pixel00loc: Point3,
     pixel_delta_u: Vec3,
     pixel_delta_v: Vec3,
-
+    pixel_samples_scale: f64,
 
 }
 
@@ -27,6 +28,7 @@ impl Default for Camera {
             aspect_ratio: 1.0,
             image_width: 100,
             samples_per_pixel: 10,
+            pixel_samples_scale: 1.0,
             // Provide dummy data for the private fields. 
             // initialise() will overwrite these when render() is called!
             image_height: 0,
@@ -44,6 +46,8 @@ impl Camera{
 
         self.image_height = (self.image_width as f64 / self.aspect_ratio) as i32;
         self.image_height = if self.image_height < 1 { 1 } else { self.image_height };
+
+        self.pixel_samples_scale = 1.0 / self.samples_per_pixel as f64;
 
         self.camera_center = Point3::new(0.0,0.0,0.0);
 
@@ -88,10 +92,28 @@ impl Camera{
         (1.0-a) * Color::new(1.0,1.0,1.0) + a* Color::new(0.5,0.7,1.0)
     }
 
+    fn sample_square() -> Vec3{
+        Vec3::new(random_double() - 0.5, random_double() - 0.5, 0.0)
+    }
 
-    // fn get_ray(i: i32, j: i32) -> Ray{
+    fn get_ray(&self, i: i32, j: i32) -> Ray{
+        //Construct a camera ray (Origin = camera center)
+        //And aim it at a random point around the pixel location i,j
+
+        let offset = Self::sample_square();
+
+        let pixel_sample = self.pixel00loc
+                           + ((i as f64 + offset.x()) * self.pixel_delta_u)
+                           + ((j as f64 + offset.y()) * self.pixel_delta_v);
         
-    // }
+        let ray_origin = self.camera_center;
+
+        let ray_direction = pixel_sample - ray_origin;
+
+
+        return Ray::new(&ray_origin, &ray_direction);
+
+    }
 
 
 
@@ -104,20 +126,15 @@ impl Camera{
             eprint!("\r Scanlines remaining: {} ", self.image_height-j);
             // std::thread::sleep(std::time::Duration::from_millis(20));
             for i in 0..self.image_width{
-                // let pixel_color = Color::new(0.0,0.0,0.0);
+                let mut pixel_color = Color::new(0.0,0.0,0.0);
 
-                // // for sample in 0 .. samples_per_pixel{
-                // //     let r as Ray = Self::get_ray(i,j);
-                // //     pixel_color += Self::ray_color(r, world);
-                // // }
+                for sample in 0 .. self.samples_per_pixel{
+                    let r = self.get_ray(i,j);
+                    pixel_color += Self::ray_color(r, world);
+                }
 
-                let pixel_center = self.pixel00loc + (self.pixel_delta_u * i as f64) + (self.pixel_delta_v * j as f64);
-                let ray_direction = pixel_center - self.camera_center;
-                let r = Ray::new(&self.camera_center, &ray_direction);
-                // let pixel_color = Color::new(i as f64 / (image_width-1) as f64, i as f64 / (image_width-1) as f64, 0 as f64);
-                let pixel_color = Self::ray_color(r, world);
 
-                write_color(&pixel_color);
+                write_color(&(self.pixel_samples_scale * pixel_color));
 
             }
         }
