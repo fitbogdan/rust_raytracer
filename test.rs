@@ -1,9 +1,7 @@
-fn main() {
-    let mut my_vec = vec![1, 2, 3];
-    my_vec.push(4);
+use rand::rng;
 
-    for obj in &my_vec{
-        println!("{}", obj);
-    }
+fn main() {
+    let x: i32 = rand::thread_rng().gen_range(0.0..1.0);
+    println!("{}", x);
 
 }
