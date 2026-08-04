@@ -1,4 +1,4 @@
-use crate::vec3::{Vec3, Point3};
+use crate::vec3::{Vec3, Point3, dot};
 use crate::ray::Ray;
 
 #[derive(Debug, Clone, Copy)]
@@ -6,11 +6,22 @@ pub struct HitRecord{
     pub p: Point3,
     pub normal: Vec3,
     pub t: f64,
+    pub front_face: bool,
+}
+
+impl HitRecord{
+    fn set_face_normal(&mut self, r: Ray, outward_normal: Vec3){
+        //Sets the hit record normal vector.
+        //outward_normal is assumed to have unit length
+
+        self.front_face = dot(&r.direction(), &outward_normal) < 0.0;
+        self.normal = if self.front_face == true { outward_normal } else { -outward_normal }
+    }
 }
 
 
 trait Hittable{
-    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: HitRecord) -> bool;
+    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: &mut HitRecord) -> bool;
 }
 
 
@@ -28,15 +39,15 @@ impl Sphere{
 }
 
 impl Hittable for Sphere{
-    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: HitRecord) -> bool{
+    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64, rec: &mut HitRecord) -> bool{
         //Vector from center of the sphere to the origin of the ray (0,0,0) for now
         let oc = self.center - r.origin();
         let a = r.direction().length_squared();
         let h = dot(&r.direction(), &oc);
-        let c = oc.length_squared() - radius * radius;
+        let c = oc.length_squared() - self.radius * self.radius;
         let discriminant = h*h - a*c;
 
-        if(discriminant < 0){
+        if discriminant < 0.0 {
             return false;
         }
 
@@ -44,7 +55,7 @@ impl Hittable for Sphere{
 
 
         //x1
-        let root = (h - sqrtdelta) / a;
+        let mut root = (h - sqrtdelta) / a;
 
         if root <= ray_tmin || root >= ray_tmax {
             //Try out x2
@@ -60,14 +71,33 @@ impl Hittable for Sphere{
         //The exact point where the ray hits the sphere
         rec.p = r.at(rec.t);
 
+
         
-        
-        rec.normal =   //The normalised normal vector which belongs to this point where the ray hit. - We use these to color the sphere
-        (rec.p - center) //The normal vector = the vector which starts from the center and goes to the conact point.
-        / radius; //Notice thats its normalised with /radius, because 
+        //This is the regular normal that arises from the intersection point. 
+        let outward_normal =   //The normalised normal vector which belongs to this point where the ray hit. - We use these to color the sphere
+        (rec.p - self.center) //The normal vector = the vector which starts from the center and goes to the conact point.
+        / self.radius; //Notice thats its normalised with /radius, because 
                   // to make a vector a unit vector, you take the vector and divide it by its length
                   // But because we know this is a normal vector of the sphere, we know its length is the radius.
 
+
+        //We take the normal normal and flip it where it needs to be flipped
+        /*
+            Basically if dot of r, normal is < 0,
+            It means that the ray and the normal are pointing in way too different directions (Meaning the normal is away from the ray)
+
+            Which is good, it means its pointing more towards the origin of the ray.
+
+            If the dor of r and normal is >= 0, it means the normal is pointing roughly where the ray is pointing
+
+            Which happens on the second intersection point, the exit point of the ray, from the sphere,
+
+            For now it doesn't matter, but we'll have glass sphere's in the future, and for those, the normals have to be towards the origin of the ray,
+
+            Because of how glass reflects the lights.
+        
+        */
+        rec.set_face_normal(r,outward_normal);
         return true;
     }
 }
