@@ -2,7 +2,8 @@ use crate::hittable::{Hittable,HitRecord};
 use crate::color::Color;
 use crate::ray::{Ray};
 use std::rc::Rc;
-use crate::vec3::{random_unit_vector, Vec3, reflect,dot,unit_vector};
+use crate::vec3::{random_unit_vector, Vec3, reflect,dot,unit_vector, refract};
+use crate::common::{random_double};
 
 pub trait Material{
     fn scatter(&self, r_in: Ray, rec: &HitRecord, attenuation:&mut Color, scattered:&mut Ray) -> bool;
@@ -73,5 +74,51 @@ impl Material for Metal{
         *scattered = Ray::new(&rec.p, &reflected);
         *attenuation = self.albedo;
         return dot(&scattered.direction(), &rec.normal) > 0.0;
+    }
+}
+pub struct Dielectric{
+    // Refractive index in vacuum or air, or the ratio of the material's refractive index over
+    // the refractive index of the enclosing media
+    refraction_index: f64,
+}
+
+impl Dielectric{
+    pub fn new(refraction_index: f64) -> Dielectric{
+        Dielectric{refraction_index}
+    }
+    pub fn reflectance(cosine: f64, refraction_index: f64) -> f64{
+        let mut r0 = (1.0 - refraction_index) / (1.0 + refraction_index);
+        r0 = r0*r0;
+        return r0 + (1.0-r0)*(1.0-cosine).powi(5);
+    }
+}
+
+impl Material for Dielectric{
+    fn scatter(&self, r_in: Ray, rec: &HitRecord, attenuation:&mut Color, scattered:&mut Ray) -> bool{
+        *attenuation = Color::new(1.0,1.0,1.0);
+        let ri: f64 = if rec.front_face  {1.0/self.refraction_index} else {self.refraction_index};
+        let unit_direction: Vec3 = unit_vector(&r_in.direction());
+
+        let cos_theta:f64 = dot(&-unit_direction, &rec.normal).min(1.0);
+        let sin_theta: f64 = (1.0 - cos_theta*cos_theta).sqrt();
+
+        let cannot_refract: bool = ri * sin_theta > 1.0;
+
+        let mut direction = Vec3::new(0.0,0.0,0.0);
+
+        if cannot_refract || Self::reflectance(cos_theta, ri) > random_double() {
+            direction = reflect(unit_direction, rec.normal);
+        }
+
+        else{
+            direction = refract(unit_direction, rec.normal, ri);
+        }
+
+
+
+        // let refracted: Vec3 = refract(unit_direction, rec.normal, ri);
+
+        *scattered = Ray::new(&rec.p, &direction);
+        return true;
     }
 }

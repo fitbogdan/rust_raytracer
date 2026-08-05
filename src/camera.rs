@@ -5,6 +5,7 @@ use crate::hittable::{HitRecord, Hittable};
 use crate::interval::Interval;
 use crate::common::infinity;
 use crate::common::random_double;
+use crate::common::degrees_to_radians;
 use crate::vec3;
 use crate::material::Material;
 
@@ -14,12 +15,17 @@ pub struct Camera{
     pub image_width: i32,
     pub samples_per_pixel: i32,
     pub max_depth: i32,
+    pub vfov: i32,
+    pub lookFrom: Point3,
+    pub lookAt: Point3,
+    pub vup: Vec3,
     image_height: i32,
     camera_center: Point3,
     pixel00loc: Point3,
     pixel_delta_u: Vec3,
     pixel_delta_v: Vec3,
     pixel_samples_scale: f64,
+
 
 }
 
@@ -31,6 +37,10 @@ impl Default for Camera {
             samples_per_pixel: 10,
             pixel_samples_scale: 1.0,
             max_depth: 10,
+            vfov: 90,
+            lookFrom: Point3::new(0.0,0.0,0.0),
+            lookAt: Point3::new(0.0,0.0,-1.0),
+            vup: Vec3::new(0.0,1.0,0.0),
             // Provide dummy data for the private fields. 
             // initialise() will overwrite these when render() is called!
             image_height: 0,
@@ -54,7 +64,10 @@ impl Camera{
         self.camera_center = Point3::new(0.0,0.0,0.0);
 
         let focal_length = 1.0; //The mathematical z axis distance from camera to viewport
-        let viewport_height = 2.0;
+        let theta = degrees_to_radians(self.vfov as f64);
+        let h = (theta/2.0).tan();
+
+        let viewport_height = 2.0 * h * focal_length;
         let viewport_width = viewport_height * ((self.image_width as f64) / (self.image_height as f64));
 
 

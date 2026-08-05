@@ -58,6 +58,13 @@ pub fn reflect(ray: Vec3, normal: Vec3) -> Vec3{
 
 }
 
+pub fn refract(uv: Vec3, n: Vec3, etai_over_etat: f64) -> Vec3{
+    let cos_theta = dot(&-uv, &n).min(1.0);
+    let r_out_perp: Vec3 = etai_over_etat * (uv + cos_theta*n);
+    let r_out_parallel: Vec3 = -1.0 * ((1.0 - r_out_perp.length_squared()) as f64).abs().sqrt() * n;
+    return r_out_perp + r_out_parallel;
+}
+
 pub fn random_unit_vector() -> Vec3{
     while true {
         let p = Vec3::random_range(-1.0,1.0);
