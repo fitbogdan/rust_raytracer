@@ -43,6 +43,19 @@ impl Vec3{
     pub fn length(self) -> f64{
         (self.length_squared()).sqrt()
     }
+
+    //Return true if the vector is close to zero in all dimensions
+    pub fn near_zero(&self) -> bool{
+        let s = 1e-8;
+        (self.e[0].abs() < s) && (self.e[1].abs() < s) && (self.e[2].abs() < s)
+    }
+}
+
+pub fn reflect(ray: Vec3, normal: Vec3) -> Vec3{
+
+    //Create a vector which gets reflected
+    ray - 2 as f64 * dot(&ray,&normal)*normal
+
 }
 
 pub fn random_unit_vector() -> Vec3{

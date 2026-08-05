@@ -1,13 +1,20 @@
 use crate::vec3::{Vec3, Point3, dot};
 use crate::ray::Ray;
 use crate::interval::Interval;
+use crate::material::{Material, Lambertian};
+use std::rc::Rc;
 
-#[derive(Debug, Clone, Copy)]
+
+#[derive(Clone)]
 pub struct HitRecord{
     pub p: Point3,
     pub normal: Vec3,
     pub t: f64,
     pub front_face: bool,
+
+    //Rc stands for refference counted
+    //So basically it allows multiple owners of the same value
+    pub mat: Rc<dyn Material>,
 }
 
 impl HitRecord{
@@ -20,7 +27,14 @@ impl HitRecord{
     }
 
     pub fn new() -> HitRecord{
-        HitRecord{p: Point3::new(0.0,0.0,0.0), normal: Vec3::new(0.0,0.0,0.0), t: 0.0, front_face: false}
+        HitRecord{
+            p: Point3::new(0.0,0.0,0.0),
+            normal: Vec3::new(0.0,0.0,0.0),
+            t: 0.0,
+            front_face: false,
+            //Placeholder material, always overwritten by Hittable::hit() before it's ever read
+            mat: Rc::new(Lambertian::default()),
+        }
     }
 }
 
@@ -31,15 +45,16 @@ pub trait Hittable{
 
 
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone)]
 pub struct Sphere{
     center: Point3,
     radius: f64,
+    mat: Rc<dyn Material>,
 }
 
 impl Sphere{
-    pub fn new(c: Point3, r: f64) -> Sphere{
-        Sphere{center: c, radius: r.max(0.0)}
+    pub fn new(c: Point3, r: f64, mat: Rc<dyn Material>) -> Sphere{
+        Sphere{center: c, radius: r.max(0.0), mat: mat}
     }
 }
 
@@ -106,6 +121,7 @@ impl Hittable for Sphere{
         
         */
         rec.set_face_normal(r,outward_normal);
+        rec.mat = self.mat.clone();
         return true;
     }
 }
@@ -141,11 +157,7 @@ impl HittableList{
 
 impl Hittable for HittableList{
     fn hit(&self, r: Ray, ray_t: Interval, rec: &mut HitRecord) -> bool{
-        let mut temp_rec = HitRecord{
-                            p: Point3::new(0.0,0.0,0.0), 
-                            normal: Vec3::new(0.0,0.0,0.0), 
-                            t: 0.0,
-                            front_face: false};
+        let mut temp_rec = HitRecord::new();
 
         
         let mut hit_anything = false as bool;
@@ -156,7 +168,7 @@ impl Hittable for HittableList{
             if object.hit(r, Interval::new(ray_t.min, closest_so_far), &mut temp_rec){
                 hit_anything = true;
                 closest_so_far = temp_rec.t;
-                *rec = temp_rec;
+                *rec = temp_rec.clone();
             }
         }
 

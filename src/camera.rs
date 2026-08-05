@@ -6,6 +6,7 @@ use crate::interval::Interval;
 use crate::common::infinity;
 use crate::common::random_double;
 use crate::vec3;
+use crate::material::Material;
 
 
 pub struct Camera{
@@ -86,9 +87,18 @@ impl Camera{
 
         let mut rec = HitRecord::new();
         if world_obj.hit(r,Interval::new(0.001,infinity),&mut rec){
+                let mut scattered = Ray::new(&rec.p, &rec.normal);
+                let mut attenuation = Color::new(0.0,0.0,0.0);
+
+                if(rec.mat.scatter(r,&rec,&mut attenuation, &mut scattered)){
+                    return attenuation * Self::ray_color(scattered, depth-1, world_obj);
+                }
+
+                return Color::new(0.0,0.0,0.0);
+
                 // Adding the normal, so that we have a lambertian distribution of the rays
-                let direction = rec.normal + random_on_hemisphere(rec.normal); 
-                return 0.5*Self::ray_color(Ray::new(&rec.p, &direction), depth-1, world_obj); //Bouncing
+                // let direction = rec.normal + random_on_hemisphere(rec.normal); 
+                // return Color::new(0.1,0.7,0.1)*Self::ray_color(Ray::new(&rec.p, &direction), depth-1, world_obj); //Bouncing
         }
             
 
