@@ -51,6 +51,8 @@ impl Vec3{
     }
 }
 
+
+
 pub fn reflect(ray: Vec3, normal: Vec3) -> Vec3{
 
     //Create a vector which gets reflected
@@ -74,6 +76,19 @@ pub fn random_unit_vector() -> Vec3{
         }
     }
     return Vec3::new(0.0,0.0,0.0);
+}
+
+pub fn random_in_unit_disk() -> Vec3{
+    //Generate a random point inside a unit disk
+    while true {
+        let p : Vec3 = Vec3::new(random_double_range(-1.0,1.0), random_double_range(-1.0,1.0), 0.0);
+
+        if p.length_squared() < 1.0{
+            return p;
+        }
+    }
+
+    Vec3::new(0.0,0.0,0.0)
 }
 
 pub fn random_on_hemisphere(normal: Vec3) -> Vec3{
