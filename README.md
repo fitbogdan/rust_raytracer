@@ -37,10 +37,10 @@ cd rust_raytracer
 cargo run --release > image.ppm
 ```
 
-If you are on Windows, running with:
+If you are on Windows, run with:
 `cargo run --release | Out-File -Encoding ascii image.ppm `
 
-Tends to work better because sometimes the formatting isn't ascii with the other command.
+It tends to work better because sometimes the formatting isn't ascii with the other command.
 
 
 
