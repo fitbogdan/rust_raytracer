@@ -77,10 +77,10 @@ impl Hittable for Sphere{
         //x1
         let mut root = (h - sqrtdelta) / a;
         
-        if(!ray_t.surrounds(root)){
+        if !ray_t.surrounds(root) {
             //Try out x2 see if its in the interval
             root = (h+sqrtdelta) / a; 
-            if(!ray_t.surrounds(root)){
+            if !ray_t.surrounds(root) {
                 return false;
             }
         }

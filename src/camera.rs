@@ -128,7 +128,7 @@ impl Camera{
                 let mut scattered = Ray::new(&rec.p, &rec.normal);
                 let mut attenuation = Color::new(0.0,0.0,0.0);
 
-                if(rec.mat.scatter(r,&rec,&mut attenuation, &mut scattered)){
+                if rec.mat.scatter(r,&rec,&mut attenuation, &mut scattered) {
                     return attenuation * Self::ray_color(scattered, depth-1, world_obj);
                 }
 
@@ -191,7 +191,7 @@ impl Camera{
             for i in 0..self.image_width{
                 let mut pixel_color = Color::new(0.0,0.0,0.0);
 
-                for sample in 0 .. self.samples_per_pixel{
+                for _ in 0 .. self.samples_per_pixel{
                     let r = self.get_ray(i,j);
                     pixel_color += Self::ray_color(r, self.max_depth, world);
                 }
@@ -205,6 +205,32 @@ impl Camera{
         eprint!("\rDone                            ");
     }
 
+
+
+    pub fn render_thread(&mut self, world: &dyn Hittable,start_x: i32, start_y: i32, limit_x: i32, limit_y: i32){
+        self.initialise();
+
+        println!("P3\n{} {}\n255", self.image_width, self.image_height);
+
+        for j in start_y..limit_y{
+            eprint!("\r Scanlines remaining: {} ", self.image_height-j);
+            // std::thread::sleep(std::time::Duration::from_millis(20));
+            for i in start_x..limit_x{
+                let mut pixel_color = Color::new(0.0,0.0,0.0);
+
+                for _ in 0 .. self.samples_per_pixel{
+                    let r = self.get_ray(i,j);
+                    pixel_color += Self::ray_color(r, self.max_depth, world);
+                }
+
+
+                write_color(&(self.pixel_samples_scale * pixel_color));
+
+            }
+        }
+
+        eprint!("\rDone                            ");
+    }
 
 
 }
