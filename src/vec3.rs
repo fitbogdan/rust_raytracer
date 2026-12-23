@@ -134,3 +134,4 @@ impl fmt::Display for Vec3{
     I made the ostream operator<< with fmt::Display for Vec3
 
 */
+
