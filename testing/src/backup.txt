@@ -1,0 +1,45 @@
+
+// use std::{cell::UnsafeCell, fmt::Display};
+
+// #[derive(Copy, Clone, Debug)]
+// struct UnsafeSlice<'a, T>{
+//     slice: &'a [UnsafeCell<T>],
+// }
+
+// unsafe impl<'a, T: Send + Sync> Send for UnsafeSlice<'a, T> {}
+// unsafe impl<'a, T: Send + Sync> Sync for UnsafeSlice<'a, T> {}
+
+// impl <'a, T> UnsafeSlice<'a, T>{
+//     pub fn new(slice: &'a mut [T]) -> Self{
+//         let ptr = slice as *mut [T] as *const [UnsafeCell<T>];
+//         Self{
+//             slice: unsafe {&*ptr}
+//         }
+//     }
+
+//     pub unsafe fn write(&self, i: usize, value: T){
+//         let ptr = self.slice[i].get();
+
+//         unsafe{
+//             *ptr = value;
+//         }
+        
+//     }
+// }
+
+
+// fn main() {
+//     let mut x = [[100;5];5];
+
+//     let mut slice = UnsafeSlice::new(&mut x);
+
+//     unsafe{ 
+
+//         slice.write(0,[0;5]);
+
+//     }
+
+//     unsafe{
+//         println!("{:?}", *slice.slice[0].get());
+//     }
+// }
