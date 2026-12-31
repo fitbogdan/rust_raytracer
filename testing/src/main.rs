@@ -30,6 +30,7 @@ impl <'a> UnsafeSlice <'a>{
     pub unsafe fn print(&self){
 
         
+
     }
 }
 
