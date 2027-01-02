@@ -4,7 +4,7 @@ use std::sync::atomic::AtomicI32;
 use std::{cell::UnsafeCell};
 use std::{thread};
 
-
+#[derive(Copy, Clone)]
 struct UnsafeSlice <'a> {
     slice: &'a [UnsafeCell<AtomicI32>]
 }
@@ -44,31 +44,36 @@ fn main(){
     list.push(AtomicI32::new(10));
     list.push(AtomicI32::new(20));
     list.push(AtomicI32::new(30));
-    let list = UnsafeCell::new(list);
+
+
+    let o = UnsafeSlice::new(&mut list);
     // let o1 = UnsafeSlice::new(&mut list);
     // let o2 = UnsafeSlice::new(&mut list);
 
-    let mut l1 = &list;
-    let mut l2 = &list;
+    thread::scope(|s|{
+        s.spawn(||{
+            let o1 = o.clone();
+            unsafe{
+                o1.write(1, AtomicI32::new(2));
+            }
+            println!("Thread one");
+        });
 
-    thread::spawn (move ||{
-        let l1 = l1 as *const UnsafeCell<Vec<AtomicI32>> as *mut Vec<AtomicI32>;
-        let l1 = l1 as *mut [AtomicI32];
+        s.spawn(||{
+            let o2 = o.clone();
 
-        unsafe{
-            let o1 = UnsafeSlice::new(&l1);
-        
-            o1.write(1, AtomicI32::new(2));
-        }
+            unsafe{
+                o2.write(2, AtomicI32::new(5));
+            }
+
+            println!("Thread Two");
+        });
+
+
+
+        println!("Finished thread execution");
     });
-
-
-    thread::spawn (move ||{
-        let o2 = UnsafeSlice::new(&mut l2);
-
-        unsafe{
-            o2.write(2, AtomicI32::new(5));
-        }
-    });
+    
+    println!("{:?}", list);
     
 }
